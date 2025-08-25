@@ -1,0 +1,129 @@
+import tkinter as tk
+from tkinter import messagebox
+
+def get_total_income():
+    total_income = 0
+    n = int(num_income_sources_entry.get())
+    for i in range(1, n + 1):
+        income = float(income_entries[i-1].get())
+        total_income += income
+    total_income_label.config(text=f"Total income: {total_income}")
+
+def handle_expenses():
+    choice = var.get()
+    total_income = float(total_income_label.cget("text").split(":")[1].strip())
+    
+    if choice == 1:
+        e1 = total_income * 0.5
+        s1 = total_income * 0.3
+        p1 = total_income * 0.2
+    elif choice == 2:
+        e1 = total_income * 0.4
+        s1 = total_income * 0.3
+        p1 = total_income * 0.3
+    else:
+        expend = float(expense_percentage_entry.get())
+        saving = float(saving_percentage_entry.get())
+        personal = 100 - (expend + saving)
+        e1 = total_income * (expend / 100)
+        s1 = total_income * (saving / 100)
+        p1 = total_income * (personal / 100)
+    
+    budget_label.config(text=f"BUDGET: {e1}")
+    savings_label.config(text=f"SAVINGS: {s1}")
+    personal_label.config(text=f"PERSONAL: {p1}")
+
+def enter_expense():
+    expense_name = expense_name_entry.get()
+    expense_amount = float(expense_amount_entry.get())
+    messagebox.showinfo("Expense Entered", f"Entered expense: {expense_name}, Amount: {expense_amount}")
+
+def clear_entries():
+    for entry in income_entries:
+        entry.delete(0, tk.END)
+    num_income_sources_entry.delete(0, tk.END)
+    expense_name_entry.delete(0, tk.END)
+    expense_amount_entry.delete(0, tk.END)
+    expense_percentage_entry.delete(0, tk.END)
+    saving_percentage_entry.delete(0, tk.END)
+    total_income_label.config(text="Total income:")
+    budget_label.config(text="BUDGET:")
+    savings_label.config(text="SAVINGS:")
+    personal_label.config(text="PERSONAL:")
+
+root = tk.Tk()
+root.title("Budget Management System")
+
+# First Frame
+frame1 = tk.Frame(root)
+frame1.pack(pady=10)
+name_label = tk.Label(frame1, text="Enter your name:")
+name_label.grid(row=0, column=0)
+name_entry = tk.Entry(frame1)
+name_entry.grid(row=0, column=1)
+submit_name_btn = tk.Button(frame1, text="Submit", command=lambda: name_entry.config(state="disabled"))
+submit_name_btn.grid(row=1, columnspan=2)
+
+# Second Frame
+frame2 = tk.Frame(root)
+frame2.pack(pady=10)
+total_income_btn = tk.Button(frame2, text="Calculate Total Income", command=get_total_income)
+total_income_btn.grid(row=0, column=0)
+num_income_sources_label = tk.Label(frame2, text="Number of income sources:")
+num_income_sources_label.grid(row=1, column=0)
+num_income_sources_entry = tk.Entry(frame2)
+num_income_sources_entry.grid(row=1, column=1)
+income_entries = []
+for i in range(5):
+    income_entry = tk.Entry(frame2)
+    income_entry.grid(row=i+2, column=0, columnspan=2)
+    income_entries.append(income_entry)
+total_income_label = tk.Label(frame2, text="Total income:")
+total_income_label.grid(row=7, column=0)
+
+# Third Frame
+frame3 = tk.Frame(root)
+frame3.pack(pady=10)
+handle_expenses_btn = tk.Button(frame3, text="Handle Expenses", command=handle_expenses)
+handle_expenses_btn.grid(row=0, column=0)
+var = tk.IntVar()
+var.set(1)
+tk.Radiobutton(frame3, text="5:3:2", variable=var, value=1).grid(row=1, column=0)
+tk.Radiobutton(frame3, text="4:3:3", variable=var, value=2).grid(row=1, column=1)
+tk.Radiobutton(frame3, text="Custom", variable=var, value=3).grid(row=1, column=2)
+expense_percentage_label = tk.Label(frame3, text="Enter percentage for expenditure:")
+expense_percentage_label.grid(row=2, column=0)
+expense_percentage_entry = tk.Entry(frame3)
+expense_percentage_entry.grid(row=2, column=1)
+saving_percentage_label = tk.Label(frame3, text="Enter percentage for saving:")
+saving_percentage_label.grid(row=3, column=0)
+saving_percentage_entry = tk.Entry(frame3)
+saving_percentage_entry.grid(row=3, column=1)
+budget_label = tk.Label(frame3, text="BUDGET:")
+budget_label.grid(row=4, column=0)
+savings_label = tk.Label(frame3, text="SAVINGS:")
+savings_label.grid(row=4, column=1)
+personal_label = tk.Label(frame3, text="PERSONAL:")
+personal_label.grid(row=4, column=2)
+
+# Fourth Frame
+frame4 = tk.Frame(root)
+frame4.pack(pady=10)
+enter_expense_btn = tk.Button(frame4, text="Enter Expense", command=enter_expense)
+enter_expense_btn.grid(row=0, column=0)
+expense_name_label = tk.Label(frame4, text="Enter the name of the expense:")
+expense_name_label.grid(row=1, column=0)
+expense_name_entry = tk.Entry(frame4)
+expense_name_entry.grid(row=1, column=1)
+expense_amount_label = tk.Label(frame4, text="Enter the amount of the expense:")
+expense_amount_label.grid(row=2, column=0)
+expense_amount_entry = tk.Entry(frame4)
+expense_amount_entry.grid(row=2, column=1)
+
+# Buttons to clear entries and go back
+clear_btn = tk.Button(root, text="Clear Entries", command=clear_entries)
+clear_btn.pack(pady=10)
+back_btn = tk.Button(root, text="Back", command=lambda: [frame1.pack(), frame2.pack(), frame3.pack(), frame4.pack()])
+back_btn.pack(pady=10)
+
+root.mainloop()
